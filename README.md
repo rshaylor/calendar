@@ -22,6 +22,10 @@ The SQLite database is persisted in HA's `/data` mount and survives restarts and
 
 See [family_hub/DOCS.md](family_hub/DOCS.md) for full configuration and troubleshooting.
 
+## Small displays
+
+A Pimoroni Presto can be paired as a small Today and Chores screen. See [presto/README.md](presto/README.md).
+
 ## Local development
 
 Windows / macOS / Linux with Node and Python installed:
@@ -46,5 +50,6 @@ family_hub/             # the add-on itself
   CHANGELOG.md          # shown in the add-on's Changelog tab
   apps/api/             # FastAPI backend (chores, rewards, calendar via HA, lists)
   apps/web/             # React + Vite + Tailwind frontend
+presto/                 # MicroPython client for a Pimoroni Presto display
 package.json            # repo-root dev convenience scripts
 ```

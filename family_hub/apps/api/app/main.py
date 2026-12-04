@@ -9,6 +9,7 @@ from fastapi.staticfiles import StaticFiles
 load_dotenv()
 
 from .db import Base, engine, ensure_schema
+from . import devices
 from .routers import calendar, chores, family, lists, members, rewards, weather
 
 ensure_schema()
@@ -37,6 +38,7 @@ app.include_router(calendar.router, prefix="/api")
 app.include_router(weather.router, prefix="/api")
 app.include_router(lists.router, prefix="/api")
 app.include_router(family.router, prefix="/api")
+app.include_router(devices.admin_router, prefix="/api")
 
 # In prod the frontend is built into ./static and served from the same origin.
 # Mount last so /api routes win.

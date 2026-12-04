@@ -127,3 +127,23 @@ class TodoItem(Base):
     created_at = Column(DateTime, nullable=False, default=lambda: datetime.now(timezone.utc))
 
 
+
+
+class Device(Base):
+    """A paired display (e.g. a Pimoroni Presto) on the LAN device port.
+
+    Lifecycle: the device calls /device/register and gets a random token plus
+    a short pairing code. The row stays unpaired until someone in the HA UI
+    claims the code (Settings → Devices). Unpaired rows expire after
+    PAIRING_TTL. Only a SHA-256 hash of the token is stored.
+    """
+    __tablename__ = "devices"
+
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String, nullable=False, default="Display")
+    token_hash = Column(String, nullable=False, unique=True, index=True)
+    pair_code = Column(String, nullable=True, unique=True, index=True)  # cleared once paired
+    paired = Column(Boolean, nullable=False, default=False)
+    created_at = Column(DateTime, nullable=False, default=lambda: datetime.now(timezone.utc))
+    paired_at = Column(DateTime, nullable=True)
+    last_seen_at = Column(DateTime, nullable=True)

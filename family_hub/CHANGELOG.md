@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0
+
+- **Paired displays.** Small screens like a Pimoroni Presto can now show Family Hub. See `presto/` in the repository.
+  - New **Settings → Devices** page: enter the code a display shows to pair it, then rename or unpair it.
+  - The add-on now opens port **8099** on your network for paired displays. It serves only a small device API (today's events, chores, star totals, ticking chores off), and every call needs the device's token. The full app is still only reachable through Home Assistant's login. To turn displays off, clear the port in the add-on's **Network** tab.
+- Added `tzdata` so displays show times in Home Assistant's time zone.
+
 ## 0.3.0
 
 **Breaking change:** calendars now come from Home Assistant instead of Google directly.

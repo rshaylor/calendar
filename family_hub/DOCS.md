@@ -52,11 +52,21 @@ Family Hub doesn't talk to Google directly. It reads from any calendar integrati
 
 Hit **refresh from HA** if you've just added a new calendar in HA and don't see it in the list yet.
 
+## Paired displays (Pimoroni Presto)
+
+A Presto (or any other display that speaks the device API) can show today's events, chores and star totals, and tick chores off.
+
+1. Set up the Presto using the instructions in the `presto/` folder of the repository.
+2. When it shows a pairing code, open **Settings → Devices**, enter the code and press **Pair display**.
+
+Displays connect on port **8099** (see the add-on's **Network** tab). That port serves only the device API, and every request needs a paired device's token. Unpair a display from **Settings → Devices** to revoke its access straight away.
+
 ## Data and privacy
 
 - Everything Family Hub stores (members, chores, rewards, lists, calendar visibility/colour preferences) lives in a SQLite database at `/data/app.db` inside the add-on's persistent volume. It survives restarts, updates, and reboots.
 - Family Hub doesn't talk to Google, Microsoft, Apple, or any calendar provider directly. All calendar data flows through HA's API on the Yellow.
 - The UI is auth-gated by HA Ingress — only people who can sign in to your Home Assistant can use the app.
+- Port 8099 serves only the paired-display API (read today's summary, tick chores). Requests need a device token, which is created when you pair a display in Settings → Devices.
 - Weather goes to Open-Meteo with the lat/lon you set (anonymous, no API key, no account).
 
 ## Updating

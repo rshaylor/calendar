@@ -147,6 +147,13 @@ const ICONS: Record<string, ReactNode> = {
       <path d="M12 9c3 0 5-2 5-3.5S16 4 14.5 4 12 6 12 9z" />
     </>
   ),
+  monitor: (
+    <>
+      <rect x="4" y="3" width="16" height="14" rx="2.5" />
+      <path d="M9 21h6" />
+      <path d="M12 17v4" />
+    </>
+  ),
   link: (
     <>
       <path d="M10 13a4 4 0 0 0 5.7 0l3-3a4 4 0 1 0-5.7-5.7L11 6" />

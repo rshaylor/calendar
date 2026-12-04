@@ -1,5 +1,5 @@
 name: Family Hub
-version: "0.3.0"
+version: "0.4.0"
 slug: family_hub
 description: Skylight-style family hub — shared calendar, chores with star rewards, lists. Reads calendars from any Home Assistant calendar integration (Google, Office 365, Local Calendar, CalDAV).
 url: https://github.com/rshaylor/calendar
@@ -19,6 +19,14 @@ panel_icon: mdi:home-heart
 panel_title: Family Hub
 # Anyone in the household with HA access can use it (not admin-only).
 panel_admin: false
+
+# Paired displays (e.g. Pimoroni Presto) talk to a small, token-protected
+# device API on this port. The full app is NOT served here — it stays behind
+# Ingress. Set the host port to blank in the Network tab to turn it off.
+ports:
+  8099/tcp: 8099
+ports_description:
+  8099/tcp: Paired displays (Presto) — device API only
 
 # Persistent SQLite at /data/app.db survives restarts and updates.
 # AppArmor profile is currently disabled — the previous profile blocked

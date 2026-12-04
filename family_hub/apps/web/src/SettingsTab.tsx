@@ -4,16 +4,18 @@ import FamilyTab from "./FamilyTab";
 import FamilyNameForm from "./FamilyNameForm";
 import CalendarSettings from "./CalendarSettings";
 import WeatherSettings from "./WeatherSettings";
+import DevicesSettings from "./DevicesSettings";
 import Icon from "./Icon";
 import type { SleepSchedule } from "./SleepOverlay";
 
-type Section = "family" | "calendar" | "weather" | "sleep";
+type Section = "family" | "calendar" | "weather" | "sleep" | "devices";
 
 const SECTIONS: { id: Section; label: string; icon: string }[] = [
   { id: "family", label: "Family", icon: "users" },
   { id: "calendar", label: "Calendar", icon: "calendar" },
   { id: "weather", label: "Weather", icon: "cloudSun" },
   { id: "sleep", label: "Sleep", icon: "moon" },
+  { id: "devices", label: "Devices", icon: "monitor" },
 ];
 
 type Props = {
@@ -88,6 +90,16 @@ export default function SettingsTab({
             <h2 className="font-display text-3xl font-medium mb-1">Weather</h2>
             <p className="text-muted mb-5">Set your latitude / longitude. Open-Meteo is used (no API key needed).</p>
             <WeatherSettings />
+          </section>
+        )}
+
+        {section === "devices" && (
+          <section>
+            <h2 className="font-display text-3xl font-medium mb-1">Devices</h2>
+            <p className="text-muted mb-5">
+              Pair small displays like a Pimoroni Presto. They show today's events, chores and stars.
+            </p>
+            <DevicesSettings />
           </section>
         )}
 

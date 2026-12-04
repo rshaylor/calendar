@@ -219,6 +219,16 @@ export const api = {
       body: JSON.stringify({ lat, lon }),
     }),
 
+  listDevices: () => request<Device[]>("/devices"),
+  claimDevice: (code: string, name?: string) =>
+    request<Device>("/devices/claim", {
+      method: "POST",
+      body: JSON.stringify({ code, name: name || null }),
+    }),
+  renameDevice: (id: number, name: string) =>
+    request<Device>(`/devices/${id}`, { method: "PATCH", body: JSON.stringify({ name }) }),
+  removeDevice: (id: number) => request<void>(`/devices/${id}`, { method: "DELETE" }),
+
   listLists: () => request<TodoList[]>("/lists"),
   createList: (body: TodoListInput) =>
     request<TodoList>("/lists", { method: "POST", body: JSON.stringify(body) }),
@@ -285,3 +295,10 @@ export type EventWriteBody = {
 };
 
 export type EventPatchBody = Partial<EventWriteBody>;
+
+export type Device = {
+  id: number;
+  name: string;
+  paired_at: string | null; // naive UTC ISO from the API
+  last_seen_at: string | null;
+};
