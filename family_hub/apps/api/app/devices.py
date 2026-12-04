@@ -28,7 +28,7 @@ import unicodedata
 from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
-from fastapi import APIRouter, Depends, FastAPI, Header, HTTPException
+from fastapi import APIRouter, Depends, FastAPI, Header, HTTPException, Query
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
@@ -111,6 +111,23 @@ def ascii_text(value: str | None) -> str:
     decomposed = unicodedata.normalize("NFKD", value)
     out = decomposed.encode("ascii", "ignore").decode("ascii")
     return " ".join(out.split())
+
+
+def latin_text(value: str | None) -> str:
+    """Keep Latin-1 + Latin Extended-A (what Presto's vector font has): 'Zoë 🎂' -> 'Zoë'."""
+    if not value:
+        return ""
+    composed = unicodedata.normalize("NFC", value)
+    out = "".join(ch for ch in composed if ord(ch) <= 0x17F)
+    return " ".join(out.split())
+
+
+def _text_fn(charset: str):
+    if charset == "latin":
+        return latin_text
+    if charset == "ascii":
+        return ascii_text
+    return lambda s: s or ""
 
 
 # ---------- admin API (behind HA Ingress) ----------
@@ -226,8 +243,8 @@ def _paired_device(device: models.Device = Depends(_device_from_token)) -> model
     return device
 
 
-def _event_dict(ev, tz, ascii_only: bool) -> dict:
-    text = ascii_text if ascii_only else (lambda s: s or "")
+def _event_dict(ev, tz, charset: str) -> dict:
+    text = _text_fn(charset)
     start = ev.start_at.astimezone(tz)
     end = ev.end_at.astimezone(tz)
     return {
@@ -237,10 +254,11 @@ def _event_dict(ev, tz, ascii_only: bool) -> dict:
         "end": "" if ev.all_day else end.strftime("%H:%M"),
         "color": ev.color,
         "member": ev.member_id,
+        "location": text(ev.location) or None,
     }
 
 
-def _events_for_day(db: Session, day: date, tz, ascii_only: bool) -> list[dict]:
+def _events_for_day(db: Session, day: date, tz, charset: str) -> list[dict]:
     start = datetime.combine(day, datetime.min.time(), tzinfo=tz)
     end = start + timedelta(days=1)
     try:
@@ -261,7 +279,7 @@ def _events_for_day(db: Session, day: date, tz, ascii_only: bool) -> list[dict]:
                 continue
         elif ev.end_at <= start or ev.start_at >= end:
             continue
-        out.append(_event_dict(ev, tz, ascii_only))
+        out.append(_event_dict(ev, tz, charset))
     out.sort(key=lambda e: (not e["all_day"], e["start"]))
     return out
 
@@ -277,8 +295,8 @@ def _chore_is_today(chore: dict, js_dow: int) -> bool:
 _TOD_ORDER = {"morning": 0, "afternoon": 1, "evening": 2, None: 3}
 
 
-def build_today(db: Session, ascii_only: bool = True) -> dict:
-    text = ascii_text if ascii_only else (lambda s: s or "")
+def build_today(db: Session, charset: str = "ascii") -> dict:
+    text = _text_fn(charset)
     tz = local_tz()
     now = datetime.now(tz)
     today = now.date()
@@ -331,8 +349,8 @@ def build_today(db: Session, ascii_only: bool = True) -> dict:
         "refresh": REFRESH_SECONDS,
         "weather": weather,
         "members": member_rows,
-        "today": _events_for_day(db, today, tz, ascii_only),
-        "tomorrow": _events_for_day(db, today + timedelta(days=1), tz, ascii_only),
+        "today": _events_for_day(db, today, tz, charset),
+        "tomorrow": _events_for_day(db, today + timedelta(days=1), tz, charset),
         "chores": chores,
     }
 
@@ -372,11 +390,12 @@ def device_status(device: models.Device = Depends(_device_from_token)):
 
 @device_app.get("/device/today")
 def device_today(
-    ascii: bool = True,
+    charset: str = Query(default="ascii", pattern="^(ascii|latin|full)$"),
     device: models.Device = Depends(_paired_device),
     db: Session = Depends(get_db),
 ):
-    return build_today(db, ascii_only=ascii)
+    """charset: 'ascii' for bitmap fonts, 'latin' for Presto's vector font, 'full' for anything else."""
+    return build_today(db, charset=charset)
 
 
 @device_app.post("/device/chores/{chore_id}/toggle")

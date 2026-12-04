@@ -6,6 +6,7 @@
   - New **Settings → Devices** page: enter the code a display shows to pair it, then rename or unpair it.
   - The add-on now opens port **8099** on your network for paired displays. It serves only a small device API (today's events, chores, star totals, ticking chores off), and every call needs the device's token. The full app is still only reachable through Home Assistant's login. To turn displays off, clear the port in the add-on's **Network** tab.
 - Added `tzdata` so displays show times in Home Assistant's time zone.
+- The device API's `charset` option lets a display ask for accented names (`latin`) or plain ASCII (`ascii`, the default). Events include their location.
 
 ## 0.3.0
 
